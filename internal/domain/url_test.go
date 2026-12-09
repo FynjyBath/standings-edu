@@ -178,3 +178,19 @@ func TestEjudgeJudgeURL(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeCodeforcesEDU(t *testing.T) {
+	const prefix = "https://codeforces.com/edu/course/2/lesson/4/"
+	for _, tc := range []struct{ path, want string }{
+		{"1/practice/contest/273169/problem/b?locale=ru#statement", "https://codeforces.com/gym/273169/problem/B"},
+		{"1/practice/contest/273169/problem/C", "https://codeforces.com/gym/273169/problem/C"},
+		{"4/practice/contest/274684/problem/A", "https://codeforces.com/gym/274684/problem/A"},
+		{"4/practice/contest/274684/problem/D", "https://codeforces.com/gym/274684/problem/D"},
+		{"4/practice/contest/274684/problem/C", "https://codeforces.com/gym/274684/problem/C"},
+		{"1/practice/contest/273169/status", prefix + "1/practice/contest/273169/status"},
+	} {
+		if got := NormalizeTaskURL(prefix + tc.path); got != tc.want {
+			t.Errorf("NormalizeTaskURL(%q) = %q, want %q", tc.path, got, tc.want)
+		}
+	}
+}

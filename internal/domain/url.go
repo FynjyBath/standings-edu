@@ -126,7 +126,8 @@ func NormalizeTaskURL(raw string) string {
 // к единому виду, чтобы ссылки из data/contests.json совпадали с URL, которые
 // строятся из сабмитов пользователя.
 //
-// Все три варианта одной задачи:
+// Варианты ссылки на одну задачу:
+//   - https://codeforces.com/edu/course/<course>/lesson/<lesson>/<step>/practice/contest/<id>/problem/<idx>
 //   - https://codeforces.com/contest/<id>/problem/<idx>
 //   - https://codeforces.com/problemset/problem/<id>/<idx>
 //   - https://codeforces.com/gym/<id>/problem/<idx>
@@ -141,6 +142,12 @@ func canonicalCodeforcesTaskURL(u *url.URL) (string, bool) {
 	}
 
 	segments := splitPathSegments(u.Path)
+	// Учебная практика содержит обычный путь contest/<id>/problem/<idx>
+	// после префикса курса. Ссылка для перехода остаётся исходной.
+	if len(segments) == 11 && segments[0] == "edu" && segments[1] == "course" &&
+		segments[3] == "lesson" && segments[6] == "practice" && segments[7] == "contest" {
+		segments = segments[7:]
+	}
 	if len(segments) < 4 {
 		return "", false
 	}
